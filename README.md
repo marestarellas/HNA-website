@@ -81,7 +81,7 @@ npx wrangler vectorize create attuning-to-nature-text --dimensions=1024 --metric
 npm run cf-typegen   # regenerate cloudflare-env.d.ts after any binding change
 ```
 
-Then, to deploy:
+Then, to deploy by hand:
 
 ```bash
 npm run db:migrate:remote   # remote has 0001–0013 already; this runs 0014+
@@ -93,6 +93,24 @@ After a deploy that adds stories, run the two admin passes described in
 reflect the new rows.
 
 The first `npm run deploy` registers the Worker `attuning-to-nature`. Bind the `attuningtonature.earth` zone to it from the Cloudflare dashboard (Workers & Pages → attuning-to-nature → Custom domains).
+
+## Automatic deploys
+
+Every push to `main` builds the site and deploys it to Cloudflare, through
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml). A failed build
+leaves the live site as it was. Progress and errors appear in the repository's
+**Actions** tab, where **Run workflow** also starts a deploy by hand.
+
+The workflow needs two repository secrets, set once under Settings → Secrets
+and variables → Actions:
+
+| Secret                     | Where it comes from                                    |
+| -------------------------- | ------------------------------------------------------ |
+| `CLOUDFLARE_API_TOKEN`     | Cloudflare dashboard → My Profile → API Tokens → Create Token, using the "Edit Cloudflare Workers" template. Limit it to the account in `wrangler.jsonc` and the `attuningtonature.earth` zone. |
+| `NEXT_PUBLIC_MAPTILER_KEY` | The same MapTiler key as in `.env.local`. If the key is restricted by domain, allow `attuningtonature.earth` and `www.attuningtonature.earth`. |
+
+Database migrations stay manual. When a change includes one, run
+`npm run db:migrate:remote` before pushing to `main`.
 
 ## Repository layout
 
