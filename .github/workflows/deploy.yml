@@ -62,7 +62,10 @@ jobs:
           NEXT_PUBLIC_MAPTILER_KEY: ${{ secrets.NEXT_PUBLIC_MAPTILER_KEY }}
         run: npx opennextjs-cloudflare build || npx opennextjs-cloudflare build
 
+      # The account ID repeats `account_id` from wrangler.jsonc: OpenNext's cache
+      # upload ignores that file, and the token can see more than one account.
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 5fa5ad096d12a48d705f39a18f50c627
         run: npx opennextjs-cloudflare deploy
